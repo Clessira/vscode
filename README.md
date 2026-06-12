@@ -7,9 +7,9 @@
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=NowDoing.nowdoing-vscode"><img alt="Marketplace Version" src="https://img.shields.io/visual-studio-marketplace/v/NowDoing.nowdoing-vscode.svg?label=Marketplace" /></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=NowDoing.nowdoing-vscode"><img alt="Marketplace Installs" src="https://img.shields.io/visual-studio-marketplace/i/NowDoing.nowdoing-vscode.svg" /></a>
-  <a href="https://github.com/NowDoingApp/vscode/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/NowDoingApp/vscode?label=release" /></a>
-  <a href="https://github.com/NowDoingApp/vscode/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/NowDoingApp/vscode/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
-  <a href="https://github.com/NowDoingApp/vscode/actions/workflows/release.yml"><img alt="Release" src="https://github.com/NowDoingApp/vscode/actions/workflows/release.yml/badge.svg" /></a>
+  <a href="https://github.com/Clessira/vscode/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Clessira/vscode?label=release" /></a>
+  <a href="https://github.com/Clessira/vscode/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Clessira/vscode/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/Clessira/vscode/actions/workflows/release.yml"><img alt="Release" src="https://github.com/Clessira/vscode/actions/workflows/release.yml/badge.svg" /></a>
   <a href="https://nowdoing.app"><img alt="Website" src="https://img.shields.io/badge/website-nowdoing.app-1F1F23" /></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
 </p>
@@ -138,7 +138,7 @@ local NowDoing listener. No data leaves your machine.
 ## Build from source
 
 ```sh
-git clone https://github.com/NowDoingApp/vscode.git nowdoing-vscode
+git clone https://github.com/Clessira/vscode.git nowdoing-vscode
 cd nowdoing-vscode
 npm install
 npm run bundle      # esbuild -> dist/extension.js

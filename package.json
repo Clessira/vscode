@@ -13,10 +13,10 @@
   "homepage": "https://nowdoing.app",
   "repository": {
     "type": "git",
-    "url": "https://github.com/NowDoingApp/vscode.git"
+    "url": "https://github.com/Clessira/vscode.git"
   },
   "bugs": {
-    "url": "https://github.com/NowDoingApp/vscode/issues",
+    "url": "https://github.com/Clessira/vscode/issues",
     "email": "hello@nowdoing.app"
   },
   "engines": {
