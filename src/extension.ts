@@ -774,10 +774,10 @@ class NowDoingExtension implements vscode.Disposable {
           path: requestPath,
           method,
           headers: {
-            "X-NowDoing-Token": cap.token,
-            "X-NowDoing-Timestamp": authHeaders.timestamp,
-            "X-NowDoing-Nonce": authHeaders.nonce,
-            "X-NowDoing-Signature": authHeaders.signature,
+            "X-Clessira-Token": cap.token,
+            "X-Clessira-Timestamp": authHeaders.timestamp,
+            "X-Clessira-Nonce": authHeaders.nonce,
+            "X-Clessira-Signature": authHeaders.signature,
             ...(payload
               ? {
                   "Content-Type": "application/json",

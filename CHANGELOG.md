@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [standa
 ## Unreleased
 
 - Repository moved to `https://github.com/Clessira/vscode`.
+- Auth headers renamed `X-NowDoing-*` → `X-Clessira-*` (BREAKING — requires a Mac app build with the matching server change).
 
 ## 0.8.0 (2026-05-27)
 

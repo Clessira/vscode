@@ -52,7 +52,7 @@ function verify(
   body: Buffer
 ): { status: number; message?: string } {
   const headers = req.headers;
-  const timestampRaw = String(headers["x-nowdoing-timestamp"] ?? "");
+  const timestampRaw = String(headers["x-clessira-timestamp"] ?? "");
   // Mirror Swift's `Int64(timestampRaw)` which rejects empty strings and any
   // non-integer text. Number("") is 0 in JS, so we must guard explicitly.
   if (!/^-?\d+$/.test(timestampRaw)) {
@@ -67,7 +67,7 @@ function verify(
     return { status: 401, message: "expired timestamp" };
   }
 
-  const nonce = String(headers["x-nowdoing-nonce"] ?? "")
+  const nonce = String(headers["x-clessira-nonce"] ?? "")
     .trim()
     .toLowerCase();
   if (!isValidNonce(nonce)) {
@@ -77,7 +77,7 @@ function verify(
     return { status: 409, message: "replay detected" };
   }
 
-  const sig = String(headers["x-nowdoing-signature"] ?? "")
+  const sig = String(headers["x-clessira-signature"] ?? "")
     .trim()
     .toLowerCase();
   if (!isValidSignatureFormat(sig)) {
@@ -196,10 +196,10 @@ function sendSigned(
     method,
     requestPath,
     {
-      "X-NowDoing-Token": TOKEN,
-      "X-NowDoing-Timestamp": headers.timestamp,
-      "X-NowDoing-Nonce": headers.nonce,
-      "X-NowDoing-Signature": headers.signature,
+      "X-Clessira-Token": TOKEN,
+      "X-Clessira-Timestamp": headers.timestamp,
+      "X-Clessira-Nonce": headers.nonce,
+      "X-Clessira-Signature": headers.signature,
     },
     payload
   );
@@ -223,10 +223,10 @@ test("the canonical includes the querystring — signing without it is rejected"
   const sentPath = "/activities/search?q=foo&limit=20";
   const headers = buildAuthHeaders("GET", signedPath, undefined, TOKEN);
   const res = await rawRequest("GET", sentPath, {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": headers.timestamp,
-    "X-NowDoing-Nonce": headers.nonce,
-    "X-NowDoing-Signature": headers.signature,
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": headers.timestamp,
+    "X-Clessira-Nonce": headers.nonce,
+    "X-Clessira-Signature": headers.signature,
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /bad signature/);
@@ -240,10 +240,10 @@ test("a tampered body fails verification even with valid headers", async () => {
     "POST",
     "/branch-changed",
     {
-      "X-NowDoing-Token": TOKEN,
-      "X-NowDoing-Timestamp": headers.timestamp,
-      "X-NowDoing-Nonce": headers.nonce,
-      "X-NowDoing-Signature": headers.signature,
+      "X-Clessira-Token": TOKEN,
+      "X-Clessira-Timestamp": headers.timestamp,
+      "X-Clessira-Nonce": headers.nonce,
+      "X-Clessira-Signature": headers.signature,
     },
     tampered
   );
@@ -261,10 +261,10 @@ test("a stale timestamp (drift > 60s) is rejected as expired", async () => {
     () => stale * 1000
   );
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": headers.timestamp,
-    "X-NowDoing-Nonce": headers.nonce,
-    "X-NowDoing-Signature": headers.signature,
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": headers.timestamp,
+    "X-Clessira-Nonce": headers.nonce,
+    "X-Clessira-Signature": headers.signature,
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /expired timestamp/);
@@ -284,20 +284,20 @@ test("reusing a nonce within the TTL is rejected as replay (409)", async () => {
 
   const first = sign();
   const res1 = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": first.timestamp,
-    "X-NowDoing-Nonce": first.nonce,
-    "X-NowDoing-Signature": first.signature,
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": first.timestamp,
+    "X-Clessira-Nonce": first.nonce,
+    "X-Clessira-Signature": first.signature,
   });
   assert.equal(res1.status, 200);
 
   // Second request: same nonce, fresh timestamp + signature.
   const second = sign();
   const res2 = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": second.timestamp,
-    "X-NowDoing-Nonce": second.nonce,
-    "X-NowDoing-Signature": second.signature,
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": second.timestamp,
+    "X-Clessira-Nonce": second.nonce,
+    "X-Clessira-Signature": second.signature,
   });
   assert.equal(res2.status, 409);
   assert.match(res2.body, /replay detected/);
@@ -316,9 +316,9 @@ function freshNonce(): string {
 
 test("a missing timestamp header is rejected as invalid", async () => {
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Nonce": freshNonce(),
-    "X-NowDoing-Signature": "0".repeat(64),
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Nonce": freshNonce(),
+    "X-Clessira-Signature": "0".repeat(64),
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /invalid timestamp/);
@@ -326,10 +326,10 @@ test("a missing timestamp header is rejected as invalid", async () => {
 
 test("a non-integer timestamp is rejected as invalid", async () => {
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": "not-a-number",
-    "X-NowDoing-Nonce": freshNonce(),
-    "X-NowDoing-Signature": "0".repeat(64),
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": "not-a-number",
+    "X-Clessira-Nonce": freshNonce(),
+    "X-Clessira-Signature": "0".repeat(64),
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /invalid timestamp/);
@@ -346,10 +346,10 @@ test("a timestamp exactly at the 60-second drift boundary is accepted", async ()
     skewedClock
   );
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": headers.timestamp,
-    "X-NowDoing-Nonce": headers.nonce,
-    "X-NowDoing-Signature": headers.signature,
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": headers.timestamp,
+    "X-Clessira-Nonce": headers.nonce,
+    "X-Clessira-Signature": headers.signature,
   });
   assert.equal(res.status, 200);
 });
@@ -364,10 +364,10 @@ test("a timestamp 61 seconds in the past is rejected as expired", async () => {
     skewedClock
   );
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": headers.timestamp,
-    "X-NowDoing-Nonce": headers.nonce,
-    "X-NowDoing-Signature": headers.signature,
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": headers.timestamp,
+    "X-Clessira-Nonce": headers.nonce,
+    "X-Clessira-Signature": headers.signature,
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /expired timestamp/);
@@ -375,10 +375,10 @@ test("a timestamp 61 seconds in the past is rejected as expired", async () => {
 
 test("a nonce shorter than 16 chars is rejected as invalid", async () => {
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": String(Math.floor(Date.now() / 1000)),
-    "X-NowDoing-Nonce": "deadbeefdeadbee", // 15 chars
-    "X-NowDoing-Signature": "0".repeat(64),
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": String(Math.floor(Date.now() / 1000)),
+    "X-Clessira-Nonce": "deadbeefdeadbee", // 15 chars
+    "X-Clessira-Signature": "0".repeat(64),
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /invalid nonce/);
@@ -386,10 +386,10 @@ test("a nonce shorter than 16 chars is rejected as invalid", async () => {
 
 test("a nonce with non-alphanumeric characters is rejected as invalid", async () => {
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": String(Math.floor(Date.now() / 1000)),
-    "X-NowDoing-Nonce": "deadbeef-deadbeef-deadbeef-dead", // hyphens
-    "X-NowDoing-Signature": "0".repeat(64),
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": String(Math.floor(Date.now() / 1000)),
+    "X-Clessira-Nonce": "deadbeef-deadbeef-deadbeef-dead", // hyphens
+    "X-Clessira-Signature": "0".repeat(64),
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /invalid nonce/);
@@ -397,10 +397,10 @@ test("a nonce with non-alphanumeric characters is rejected as invalid", async ()
 
 test("a signature of wrong length is rejected as invalid format", async () => {
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": String(Math.floor(Date.now() / 1000)),
-    "X-NowDoing-Nonce": freshNonce(),
-    "X-NowDoing-Signature": "deadbeef", // too short
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": String(Math.floor(Date.now() / 1000)),
+    "X-Clessira-Nonce": freshNonce(),
+    "X-Clessira-Signature": "deadbeef", // too short
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /invalid signature/);
@@ -408,10 +408,10 @@ test("a signature of wrong length is rejected as invalid format", async () => {
 
 test("a signature with non-hex characters is rejected as invalid format", async () => {
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": String(Math.floor(Date.now() / 1000)),
-    "X-NowDoing-Nonce": freshNonce(),
-    "X-NowDoing-Signature": "z".repeat(64),
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": String(Math.floor(Date.now() / 1000)),
+    "X-Clessira-Nonce": freshNonce(),
+    "X-Clessira-Signature": "z".repeat(64),
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /invalid signature/);
@@ -420,10 +420,10 @@ test("a signature with non-hex characters is rejected as invalid format", async 
 test("an uppercase-hex signature is accepted (server lowercases before compare)", async () => {
   const headers = buildAuthHeaders("GET", "/healthcheck", undefined, TOKEN);
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": headers.timestamp,
-    "X-NowDoing-Nonce": headers.nonce,
-    "X-NowDoing-Signature": headers.signature.toUpperCase(),
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": headers.timestamp,
+    "X-Clessira-Nonce": headers.nonce,
+    "X-Clessira-Signature": headers.signature.toUpperCase(),
   });
   assert.equal(res.status, 200);
 });
@@ -431,10 +431,10 @@ test("an uppercase-hex signature is accepted (server lowercases before compare)"
 test("a signature signed with the wrong token is rejected as a bad signature", async () => {
   const headers = buildAuthHeaders("GET", "/healthcheck", undefined, "WRONG-TOKEN");
   const res = await rawRequest("GET", "/healthcheck", {
-    "X-NowDoing-Token": TOKEN,
-    "X-NowDoing-Timestamp": headers.timestamp,
-    "X-NowDoing-Nonce": headers.nonce,
-    "X-NowDoing-Signature": headers.signature,
+    "X-Clessira-Token": TOKEN,
+    "X-Clessira-Timestamp": headers.timestamp,
+    "X-Clessira-Nonce": headers.nonce,
+    "X-Clessira-Signature": headers.signature,
   });
   assert.equal(res.status, 401);
   assert.match(res.body, /bad signature/);

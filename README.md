@@ -44,10 +44,10 @@ Unix-domain socket inside the NowDoing app's sandbox container:
 
 ```http
 POST /branch-changed                       (via UDS, no TCP)
-X-NowDoing-Token: <from capability file>
-X-NowDoing-Timestamp: <unix-seconds>
-X-NowDoing-Nonce: <random-hex>
-X-NowDoing-Signature: <hmac-sha256>
+X-Clessira-Token: <from capability file>
+X-Clessira-Timestamp: <unix-seconds>
+X-Clessira-Nonce: <random-hex>
+X-Clessira-Signature: <hmac-sha256>
 Content-Type: application/json
 
 {"repo": "NowDoing", "repoPath": "/Users/me/dev/NowDoing",
