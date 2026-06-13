@@ -20,7 +20,7 @@ export function capabilityFilePath(): string {
 
 /// Reads and validates the capability file. Throws if the file is missing,
 /// unreadable, malformed, or has an unexpected version. Callers should treat
-/// any exception as "NowDoing is not currently reachable".
+/// any exception as "Clessira is not currently reachable".
 export function readCapability(
   filePath: string = capabilityFilePath()
 ): APICapability {

@@ -8,7 +8,7 @@ update, and what is required before a change is considered complete.
 
 ## Repository Context
 
-- This repository is a VS Code extension for NowDoing.
+- This repository is a VS Code extension for Clessira.
 - Runtime entrypoint: `src/extension.ts`.
 - Supporting logic lives in small TypeScript modules under `src/`.
 - Automated tests live in `src/test/`.

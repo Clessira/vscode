@@ -1,6 +1,6 @@
 ---
 name: release-cycle
-description: "Prepare and validate a NowDoing VS Code extension release. Use when the task involves version bumps, changelog generation, release notes, GitHub releases, or packaging a new VSIX. Trigger phrases: release, cut a release, bump version, generate changelog, publish release notes, prepare patch release, prepare minor release."
+description: "Prepare and validate a Clessira VS Code extension release. Use when the task involves version bumps, changelog generation, release notes, GitHub releases, or packaging a new VSIX. Trigger phrases: release, cut a release, bump version, generate changelog, publish release notes, prepare patch release, prepare minor release."
 ---
 
 # Release Cycle

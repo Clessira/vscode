@@ -98,10 +98,10 @@ interface CheckConnectionOptions {
   notify: boolean;
 }
 
-let activeExtension: NowDoingExtension | undefined;
+let activeExtension: ClessiraExtension | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
-  activeExtension = new NowDoingExtension(context);
+  activeExtension = new ClessiraExtension(context);
   context.subscriptions.push(activeExtension);
 }
 
@@ -109,7 +109,7 @@ export function deactivate(): void {
   activeExtension = undefined;
 }
 
-class NowDoingExtension implements vscode.Disposable {
+class ClessiraExtension implements vscode.Disposable {
   private readonly output: vscode.OutputChannel;
   private readonly statusBarItem: vscode.StatusBarItem;
   private readonly activityItem: vscode.StatusBarItem;
@@ -125,13 +125,13 @@ class NowDoingExtension implements vscode.Disposable {
   private invalidWatchIgnorePattern: string | undefined;
 
   constructor(private readonly context: vscode.ExtensionContext) {
-    this.output = vscode.window.createOutputChannel("NowDoing");
+    this.output = vscode.window.createOutputChannel("Clessira");
     this.statusBarItem = vscode.window.createStatusBarItem(
       vscode.StatusBarAlignment.Left,
       0
     );
     this.statusBarItem.command = "nowdoing.statusBarClick";
-    this.statusBarItem.name = "NowDoing Connection Status";
+    this.statusBarItem.name = "Clessira Connection Status";
     this.setStatus("checking");
     this.statusBarItem.show();
 
@@ -139,14 +139,14 @@ class NowDoingExtension implements vscode.Disposable {
       vscode.StatusBarAlignment.Left,
       0
     );
-    this.activityItem.name = "NowDoing Current Activity";
+    this.activityItem.name = "Clessira Current Activity";
     this.activityItem.command = "nowdoing.startActivity";
 
     this.elapsedItem = vscode.window.createStatusBarItem(
       vscode.StatusBarAlignment.Left,
       0
     );
-    this.elapsedItem.name = "NowDoing Elapsed Time";
+    this.elapsedItem.name = "Clessira Elapsed Time";
     this.elapsedItem.command = "nowdoing.startActivity";
 
     this.registerCommands();
@@ -198,7 +198,7 @@ class NowDoingExtension implements vscode.Disposable {
       vscode.commands.registerCommand("nowdoing.openSettings", () => {
         void vscode.commands.executeCommand(
           "workbench.action.openSettings",
-          "@ext:NowDoing.nowdoing-vscode"
+          "@ext:NowDoing.clessira-vscode"
         );
       }),
       vscode.commands.registerCommand("nowdoing.statusBarClick", () =>
@@ -247,7 +247,7 @@ class NowDoingExtension implements vscode.Disposable {
       return;
     }
     try {
-      const response = await this.requestNowDoing(
+      const response = await this.requestClessira(
         "GET",
         CURRENT_ENDPOINT_PATH
       );
@@ -274,7 +274,7 @@ class NowDoingExtension implements vscode.Disposable {
     } else {
       const breakSuffix = this.currentActivity.isOnBreak ? " (Break)" : "";
       this.activityItem.text = `$(watch) ${this.currentActivity.activityName}${breakSuffix}`;
-      this.activityItem.tooltip = `NowDoing: ${this.currentActivity.activityName} - click to track new activity`;
+      this.activityItem.tooltip = `Clessira: ${this.currentActivity.activityName} - click to track new activity`;
       this.activityItem.show();
     }
 
@@ -369,11 +369,11 @@ class NowDoingExtension implements vscode.Disposable {
 
     try {
       const status = await this.postBranchChange(payload);
-      this.log(`Notified NowDoing: ${payload.repo} -> ${branch} (HTTP ${status})`);
+      this.log(`Notified Clessira: ${payload.repo} -> ${branch} (HTTP ${status})`);
       this.setStatus("connected");
     } catch (err) {
       this.log(
-        `Failed to notify NowDoing for ${payload.repo} -> ${branch}: ${formatError(err)}`
+        `Failed to notify Clessira for ${payload.repo} -> ${branch}: ${formatError(err)}`
       );
       if (isRetryableNotifyError(err)) {
         this.enqueueBranchRetry(payload, err);
@@ -387,12 +387,12 @@ class NowDoingExtension implements vscode.Disposable {
       const status = await this.pingHealthcheck();
       this.setStatus("connected");
       void vscode.window.showInformationMessage(
-        `NowDoing reachable (HTTP ${status}).`
+        `Clessira reachable (HTTP ${status}).`
       );
     } catch (err) {
       this.setStatus("disconnected");
       void vscode.window.showErrorMessage(
-        `Could not reach NowDoing: ${formatError(err)}`
+        `Could not reach Clessira: ${formatError(err)}`
       );
     }
   }
@@ -405,7 +405,7 @@ class NowDoingExtension implements vscode.Disposable {
       if (options.notify) {
         void vscode.window
           .showWarningMessage(
-            "NowDoing: App not reachable. Open the NowDoing app and enable the VSCode integration.",
+            "Clessira: App not reachable. Open the Clessira app and enable the VSCode integration.",
             "Retry"
           )
           .then((choice) => {
@@ -422,14 +422,14 @@ class NowDoingExtension implements vscode.Disposable {
       await this.pingHealthcheck();
       this.setStatus("connected");
       if (options.notify) {
-        void vscode.window.showInformationMessage("NowDoing: Connected.");
+        void vscode.window.showInformationMessage("Clessira: Connected.");
       }
     } catch (err) {
       this.setStatus("disconnected");
       if (options.notify) {
         void vscode.window
           .showErrorMessage(
-            `NowDoing: Connection failed: ${formatError(err)}`,
+            `Clessira: Connection failed: ${formatError(err)}`,
             "Retry",
             "Show Output"
           )
@@ -447,7 +447,7 @@ class NowDoingExtension implements vscode.Disposable {
   }
 
   private async pingHealthcheck(): Promise<number> {
-    const response = await this.requestNowDoing(
+    const response = await this.requestClessira(
       "GET",
       HEALTHCHECK_ENDPOINT_PATH
     );
@@ -462,43 +462,43 @@ class NowDoingExtension implements vscode.Disposable {
     this.currentStatus = state;
     switch (state) {
       case "connected":
-        this.statusBarItem.text = "$(check) NowDoing";
-        this.statusBarItem.tooltip = "NowDoing: Connected, click for actions";
+        this.statusBarItem.text = "$(check) Clessira";
+        this.statusBarItem.tooltip = "Clessira: Connected, click for actions";
         this.statusBarItem.backgroundColor = undefined;
         this.statusBarItem.accessibilityInformation = {
-          label: "NowDoing: Connected, click for actions",
+          label: "Clessira: Connected, click for actions",
           role: "button",
         };
         break;
       case "disconnected":
-        this.statusBarItem.text = "$(warning) NowDoing";
-        this.statusBarItem.tooltip = "NowDoing: Disconnected, click for actions";
+        this.statusBarItem.text = "$(warning) Clessira";
+        this.statusBarItem.tooltip = "Clessira: Disconnected, click for actions";
         this.statusBarItem.backgroundColor = new vscode.ThemeColor(
           "statusBarItem.warningBackground"
         );
         this.statusBarItem.accessibilityInformation = {
-          label: "NowDoing: Disconnected, click for actions",
+          label: "Clessira: Disconnected, click for actions",
           role: "button",
         };
         break;
       case "checking":
-        this.statusBarItem.text = "$(sync~spin) NowDoing";
-        this.statusBarItem.tooltip = "NowDoing: Checking connection..., click for actions";
+        this.statusBarItem.text = "$(sync~spin) Clessira";
+        this.statusBarItem.tooltip = "Clessira: Checking connection..., click for actions";
         this.statusBarItem.backgroundColor = undefined;
         this.statusBarItem.accessibilityInformation = {
-          label: "NowDoing: Checking connection, click for actions",
+          label: "Clessira: Checking connection, click for actions",
           role: "button",
         };
         break;
       case "needs-app":
-        this.statusBarItem.text = "$(warning) NowDoing";
+        this.statusBarItem.text = "$(warning) Clessira";
         this.statusBarItem.tooltip =
-          "NowDoing: App not reachable, click for actions";
+          "Clessira: App not reachable, click for actions";
         this.statusBarItem.backgroundColor = new vscode.ThemeColor(
           "statusBarItem.warningBackground"
         );
         this.statusBarItem.accessibilityInformation = {
-          label: "NowDoing: App not reachable, click for actions",
+          label: "Clessira: App not reachable, click for actions",
           role: "button",
         };
         break;
@@ -510,7 +510,7 @@ class NowDoingExtension implements vscode.Disposable {
     ) {
       void vscode.window
         .showWarningMessage(
-          "NowDoing: Connection lost. Branch changes are not being sent.",
+          "Clessira: Connection lost. Branch changes are not being sent.",
           "Retry",
           "Show Output"
         )
@@ -553,12 +553,12 @@ class NowDoingExtension implements vscode.Disposable {
         },
         {
           label: "$(output) Show Output Log",
-          description: "Open NowDoing output channel",
+          description: "Open Clessira output channel",
           action: "showOutput",
         },
       ],
       {
-        title: "NowDoing",
+        title: "Clessira",
         placeHolder: "Choose an action",
         ignoreFocusOut: true,
       }
@@ -590,7 +590,7 @@ class NowDoingExtension implements vscode.Disposable {
     } catch {
       void vscode.window
         .showWarningMessage(
-          "NowDoing: App not reachable. Open the NowDoing app and enable the VSCode integration.",
+          "Clessira: App not reachable. Open the Clessira app and enable the VSCode integration.",
           "Retry"
         )
         .then((choice) => {
@@ -602,7 +602,7 @@ class NowDoingExtension implements vscode.Disposable {
     }
 
     const quickPick = vscode.window.createQuickPick<ActivityQuickPickItem>();
-    quickPick.title = "NowDoing: Start activity";
+    quickPick.title = "Clessira: Start activity";
     quickPick.placeholder = "Search activities...";
     quickPick.matchOnDescription = true;
     quickPick.matchOnDetail = true;
@@ -647,7 +647,7 @@ class NowDoingExtension implements vscode.Disposable {
       } catch (err) {
         if (version !== requestVersion) return;
         quickPick.items = [];
-        const message = `NowDoing search failed: ${formatError(err)}`;
+        const message = `Clessira search failed: ${formatError(err)}`;
         this.log(message);
         void vscode.window.showErrorMessage(message);
       } finally {
@@ -680,8 +680,8 @@ class NowDoingExtension implements vscode.Disposable {
           });
           void vscode.window.showInformationMessage(
             result.created
-              ? `NowDoing: Activity created and started: ${result.activityName}`
-              : `NowDoing: Activity started: ${result.activityName}`
+              ? `Clessira: Activity created and started: ${result.activityName}`
+              : `Clessira: Activity started: ${result.activityName}`
           );
         } else if (selected.itemType === "create" && selected.createName) {
           const result = await this.startActivity({
@@ -690,13 +690,13 @@ class NowDoingExtension implements vscode.Disposable {
           });
           void vscode.window.showInformationMessage(
             result.created
-              ? `NowDoing: Activity created and started: ${result.activityName}`
-              : `NowDoing: Activity started: ${result.activityName}`
+              ? `Clessira: Activity created and started: ${result.activityName}`
+              : `Clessira: Activity started: ${result.activityName}`
           );
         }
         quickPick.hide();
       } catch (err) {
-        const message = `NowDoing start failed: ${formatError(err)}`;
+        const message = `Clessira start failed: ${formatError(err)}`;
         this.log(message);
         void vscode.window.showErrorMessage(message);
         quickPick.enabled = true;
@@ -725,7 +725,7 @@ class NowDoingExtension implements vscode.Disposable {
       query,
       limit
     );
-    const response = await this.requestNowDoing("GET", requestPath);
+    const response = await this.requestClessira("GET", requestPath);
     if (response.status < 200 || response.status >= 300) {
       throw new Error(errorMessageFromResponse(response.status, response.body));
     }
@@ -740,7 +740,7 @@ class NowDoingExtension implements vscode.Disposable {
   private async startActivity(
     body: ActivityStartBody
   ): Promise<ActivityStartResult> {
-    const response = await this.requestNowDoing(
+    const response = await this.requestClessira(
       "POST",
       ACTIVITY_START_ENDPOINT_PATH,
       body
@@ -756,7 +756,7 @@ class NowDoingExtension implements vscode.Disposable {
     return payload.result;
   }
 
-  private async requestNowDoing(
+  private async requestClessira(
     method: "GET" | "POST",
     requestPath: string,
     body?: unknown
@@ -815,7 +815,7 @@ class NowDoingExtension implements vscode.Disposable {
   }
 
   private postBranchChange(body: BranchChangeBody): Promise<number> {
-    return this.requestNowDoing("POST", BRANCH_ENDPOINT_PATH, body).then(
+    return this.requestClessira("POST", BRANCH_ENDPOINT_PATH, body).then(
       (response) => {
         if (response.status >= 200 && response.status < 300) {
           return response.status;
@@ -871,7 +871,7 @@ class NowDoingExtension implements vscode.Disposable {
     );
     if (notify) {
       void vscode.window.showWarningMessage(
-        "NowDoing: watchIgnorePattern is not a valid regular expression and will be ignored."
+        "Clessira: watchIgnorePattern is not a valid regular expression and will be ignored."
       );
     }
   }

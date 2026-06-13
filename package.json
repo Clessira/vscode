@@ -1,23 +1,23 @@
 {
-  "name": "nowdoing-vscode",
-  "displayName": "NowDoing",
-  "description": "Notifies the NowDoing macOS app on Git branch changes so it can prompt you for a time entry, and lets you start activities from the command palette.",
+  "name": "clessira-vscode",
+  "displayName": "Clessira",
+  "description": "Notifies the Clessira macOS app on Git branch changes so it can prompt you for a time entry, and lets you start activities from the command palette.",
   "version": "0.8.0",
   "publisher": "NowDoing",
   "license": "MIT",
   "icon": "images/icon.png",
   "author": {
-    "name": "NowDoing",
-    "email": "hello@nowdoing.app"
+    "name": "Clessira",
+    "email": "vscode@clessira.app"
   },
-  "homepage": "https://nowdoing.app",
+  "homepage": "https://clessira.app",
   "repository": {
     "type": "git",
     "url": "https://github.com/Clessira/vscode.git"
   },
   "bugs": {
     "url": "https://github.com/Clessira/vscode/issues",
-    "email": "hello@nowdoing.app"
+    "email": "hello@clessira.app"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -26,7 +26,7 @@
     "Other"
   ],
   "keywords": [
-    "nowdoing",
+    "clessira",
     "time tracking",
     "timesheet",
     "git",
@@ -49,19 +49,19 @@
   ],
   "contributes": {
     "configuration": {
-      "title": "NowDoing",
+      "title": "Clessira",
       "properties": {
         "nowdoing.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Send branch-change notifications to NowDoing."
+          "description": "Send branch-change notifications to Clessira."
         },
         "nowdoing.debounceMs": {
           "type": "number",
           "default": 1500,
           "minimum": 0,
           "maximum": 10000,
-          "description": "Quiet period after a branch change before notifying NowDoing. Avoids double-fires during rebases or fast-switching."
+          "description": "Quiet period after a branch change before notifying Clessira. Avoids double-fires during rebases or fast-switching."
         },
         "nowdoing.watchIgnorePattern": {
           "type": "string",
@@ -71,19 +71,19 @@
         "nowdoing.showCurrentActivity": {
           "type": "boolean",
           "default": true,
-          "description": "Show the currently tracked NowDoing activity in the status bar. Clicking the item opens 'Track New Activity'."
+          "description": "Show the currently tracked Clessira activity in the status bar. Clicking the item opens 'Track New Activity'."
         },
         "nowdoing.showElapsedTime": {
           "type": "boolean",
           "default": true,
-          "description": "Show time elapsed on the current NowDoing activity in the status bar. Clicking the item opens 'Track New Activity'."
+          "description": "Show time elapsed on the current Clessira activity in the status bar. Clicking the item opens 'Track New Activity'."
         },
         "nowdoing.currentPollSeconds": {
           "type": "number",
           "default": 10,
           "minimum": 2,
           "maximum": 120,
-          "description": "How often to refresh the current activity from NowDoing (seconds)."
+          "description": "How often to refresh the current activity from Clessira (seconds)."
         }
       }
     },
@@ -91,42 +91,42 @@
       {
         "command": "nowdoing.testConnection",
         "title": "Test Connection",
-        "category": "NowDoing"
+        "category": "Clessira"
       },
       {
         "command": "nowdoing.reconnect",
         "title": "Reconnect",
-        "category": "NowDoing"
+        "category": "Clessira"
       },
       {
         "command": "nowdoing.showOutput",
         "title": "Show Output Log",
-        "category": "NowDoing"
+        "category": "Clessira"
       },
       {
         "command": "nowdoing.startActivity",
         "title": "Start Activity",
-        "category": "NowDoing"
+        "category": "Clessira"
       },
       {
         "command": "nowdoing.openSettings",
         "title": "Open Settings",
-        "category": "NowDoing"
+        "category": "Clessira"
       },
       {
         "command": "nowdoing.showStatusMenu",
         "title": "Open Action Menu",
-        "category": "NowDoing"
+        "category": "Clessira"
       },
       {
         "command": "nowdoing.toggleCurrentActivity",
         "title": "Toggle Current Activity in Status Bar",
-        "category": "NowDoing"
+        "category": "Clessira"
       },
       {
         "command": "nowdoing.toggleElapsedTime",
         "title": "Toggle Elapsed Time in Status Bar",
-        "category": "NowDoing"
+        "category": "Clessira"
       }
     ]
   },

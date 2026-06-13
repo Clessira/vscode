@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+- Rebrand all user-facing strings from NowDoing to Clessira (display name, output channel, status bar, tooltips, notifications, command category, README). Technical identifiers are unchanged: command/setting keys keep the `nowdoing.*` prefix, the Marketplace identity stays `NowDoing.nowdoing-vscode`, and the capability-file path stays `~/Library/Containers/com.mattes.nowdoing/Data/api-endpoint.json` (the Mac app's sandbox container). Author/homepage/contact moved to `clessira.app`.
 - Repository moved to `https://github.com/Clessira/vscode`.
 - Auth headers renamed `X-NowDoing-*` → `X-Clessira-*` (BREAKING — requires a Mac app build with the matching server change).
 

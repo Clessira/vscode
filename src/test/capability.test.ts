@@ -8,7 +8,7 @@ import { capabilityFilePath, readCapability } from "../capability";
 let tmpDir: string;
 
 before(() => {
-  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "nowdoing-cap-"));
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "clessira-cap-"));
 });
 
 after(() => {
